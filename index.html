@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check-in</title>
+<meta name="description" content="Registro diário de treinos e evolução">
+<meta name="theme-color" content="#141516">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+</head>
+<body>
+<div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="authbox">
+    <svg class="logo big" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141516"/><g transform="translate(256 256) scale(0.84) translate(-256 -246)"><path d="M132 268 L212 348 L360 186" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-47.8 372 172)"><rect x="350" y="102" width="44" height="140" rx="14" fill="#d23a2a"/><rect x="402" y="122" width="26" height="100" rx="10" fill="#d23a2a"/></g></g></svg>
+    <h1 id="aTitle">Check-in</h1>
+    <p class="sub">Entre com a conta que você usa nos seus apps.</p>
+    <form id="aForm">
+      <label>E-mail<input id="aEmail" type="email" autocomplete="username" inputmode="email" required></label>
+      <label>Senha<input id="aPass" type="password" autocomplete="current-password" required></label>
+      <button class="btn pri" id="aBtn" type="submit">Entrar</button>
+      <button class="link" id="aReset" type="button">Esqueci a senha</button>
+    </form>
+    <form id="nForm" hidden>
+      <label>Nova senha<input id="nPass" type="password" autocomplete="new-password" required></label>
+      <button class="btn pri" type="submit">Salvar nova senha</button>
+    </form>
+    <p class="msg" id="aMsg" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="wrap">
+<header>
+  <div class="top"><h1 class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141516"/><g transform="translate(256 256) scale(0.84) translate(-256 -246)"><path d="M132 268 L212 348 L360 186" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-47.8 372 172)"><rect x="350" y="102" width="44" height="140" rx="14" fill="#d23a2a"/><rect x="402" y="122" width="26" height="100" rx="10" fill="#d23a2a"/></g></g></svg>Check-in</h1><span class="acct"><span class="sub" id="wkInfo"></span><button class="link" id="sair" type="button">Sair</button></span></div>
+  <div class="week" id="week"></div>
+  <div class="banner" id="banner"></div>
+</header>
+
+<section class="view" id="v-registrar">
+  <div class="bar">
+    <div class="date"><input type="date" id="fDate" aria-label="Data do treino"></div>
+    <div class="timer"><span class="num" id="tm">00:00:00</span><button class="btn sm" id="tmBtn">Iniciar</button></div>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="Escolha o treino"></div>
+  <div id="form"></div>
+</section>
+
+<section class="view" id="v-historico">
+  <div class="sec"><h2>Histórico</h2><select id="hFilter" aria-label="Filtrar por treino"></select></div>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<section class="view" id="v-painel">
+  <div class="sec"><h2 id="pTitle">Painel</h2><input type="month" id="pMonth" aria-label="Mês"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="sec"><h2>Calendário do mês</h2></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend" id="legend"></div>
+  <div class="sec"><h2>Dias por semana</h2><span class="sub">últimas 12 semanas</span></div>
+  <div class="bars" id="wkBars"></div>
+  <div class="sec"><h2>Evolução de carga</h2><select id="exSel" aria-label="Exercício"></select></div>
+  <div class="fig" id="figCarga"><svg></svg></div>
+  <p class="note" id="noteCarga"></p>
+  <div class="sec"><h2>Corrida</h2><select id="runSel" aria-label="Métrica de corrida"><option value="tiros">Tiros · velocidade (km/h)</option><option value="longao">Longão · pace (min/km)</option></select></div>
+  <div class="fig" id="figRun"><svg></svg></div>
+  <p class="note" id="noteRun"></p>
+  <div class="sec"><h2>Metcon / Hyrox</h2><select id="metSel" aria-label="Metcon"><option value="metconseg">Metcon de segunda</option><option value="hyroxsex">Simulador de sexta</option></select></div>
+  <div class="fig" id="figMet"><svg></svg></div>
+  <p class="note" id="noteMet"></p>
+  <div class="sec"><h2>Por treino</h2><span class="sub">no mês</span></div>
+  <div class="bars" id="byT"></div>
+</section>
+</div>
+
+<nav class="tabs"><a href="#registrar" data-v="registrar">Registrar</a><a href="#historico" data-v="historico">Histórico</a><a href="#painel" data-v="painel">Painel</a></nav>
+<div class="modal" id="modal"><div><p id="mText"></p><div class="save"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mYes">Excluir</button></div></div></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
