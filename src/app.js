@@ -1,3 +1,4 @@
+import { GUIA, guiaSVG, guiaRodape } from "./guia.js";
 import { supabase } from "./supabase.js";
 
 {
@@ -290,6 +291,23 @@ $("#cTab").addEventListener("click",async e=>{const ed=e.target.closest("[data-c
  if(ed){fillForm(avals.find(a=>a.id===ed.dataset.ced));$("#cForm").scrollIntoView({behavior:"smooth"})}
  if(dl){const a=avals.find(x=>x.id===dl.dataset.cdel);if(!a)return;pendingDel="aval:"+a.id;$("#mText").textContent="Excluir a avaliação de "+br(a.data)+"? Não dá para desfazer.";$("#modal").classList.add("on")}});
 
+/* ---------- guia de medidas ---------- */
+const gp=$("#gpop");let gPinned=false,gBtn=null;
+const canHover=matchMedia("(hover:hover) and (pointer:fine)").matches;
+function gOpen(btn,pin){const k=btn.dataset.g;const g=GUIA[k];if(!g)return;
+ if(gBtn&&gBtn!==btn)gBtn.setAttribute("aria-expanded","false");gBtn=btn;btn.setAttribute("aria-expanded","true");
+ $("#gFig").innerHTML=guiaSVG(k);$("#gT").textContent=g.t;$("#gV").textContent=g.v==="b"?"Vista de costas":"Vista de frente";$("#gTx").textContent=g.x;$("#gPe").textContent=guiaRodape(k);
+ gPinned=pin;gp.hidden=false;
+ if(!pin&&canHover){gp.classList.add("float");const r=btn.getBoundingClientRect();const c=gp.querySelector(".gcard");const w=440,h=c.offsetHeight||260;
+  let x=Math.min(r.left,innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);gp.style.left=Math.max(12,x)+"px";gp.style.top=y+"px"}
+ else{gp.classList.remove("float");gp.style.left=gp.style.top="";$("#gX").focus()}}
+function gClose(){gp.hidden=true;gPinned=false;if(gBtn){gBtn.setAttribute("aria-expanded","false");gBtn=null}}
+$("#cForm").addEventListener("click",e=>{const b=e.target.closest(".gbtn");if(!b)return;e.preventDefault();if(gPinned&&gBtn===b){gClose();return}gOpen(b,true)});
+if(canHover){$("#cForm").addEventListener("mouseover",e=>{const b=e.target.closest(".gbtn");if(b&&!gPinned)gOpen(b,false)});
+ $("#cForm").addEventListener("mouseout",e=>{const b=e.target.closest(".gbtn");if(b&&!gPinned&&!b.contains(e.relatedTarget))gClose()})}
+$("#gX").addEventListener("click",gClose);
+gp.addEventListener("click",e=>{if(e.target===gp)gClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!gp.hidden)gClose()});
 /* ---------- init ---------- */
 $("#pMonth").value=iso(new Date()).slice(0,7);
 const dr=store.get("checkin-draft");cur=dr&&dr.date?dr:newSession(selDate);selDate=cur.date;

@@ -192,3 +192,32 @@ textarea{width:100%;min-height:76px;resize:vertical}
   .pgrid .card:nth-child(1){grid-row:span 1}
 }
 .scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+
+/* guia de medidas */
+.cform label .lt{display:flex;align-items:center;gap:6px}
+.gbtn{width:22px;height:22px;min-height:0;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font:700 12px Barlow,sans-serif;cursor:pointer;padding:0;display:inline-grid;place-items:center;position:relative}
+.gbtn::after{content:"";position:absolute;inset:-11px}
+.gbtn:hover,.gbtn[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.gpop{position:fixed;z-index:30;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);padding:12px}
+.gpop[hidden]{display:none}
+.gcard{position:relative;background:var(--bg);color:var(--ink);border-radius:16px;padding:16px;width:100%;max-width:520px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:88vh;overflow:auto}
+.gfig svg{width:100%;height:auto;display:block}
+.gtx h3{font-size:24px;margin:2px 30px 4px 0}
+.gtx p{margin:6px 0;font-size:15px}
+.gview{color:var(--mut);font-size:13px!important}
+.gx{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+.gpop.float{inset:auto;background:transparent;padding:0;align-items:stretch}
+.gpop.float .gcard{width:440px;grid-template-columns:130px minmax(0,1fr)}
+@media(min-width:600px){.gpop{align-items:center}}
+.gfig .body>*{fill:color-mix(in srgb,var(--mut) 28%,transparent);stroke:none}
+.gfig .body .limb{fill:none;stroke:color-mix(in srgb,var(--mut) 28%,transparent);stroke-linecap:round;stroke-linejoin:round}
+.gfig .marks *{fill:none;stroke:color-mix(in srgb,var(--mut) 45%,transparent);stroke-width:1.2}
+.gfig .marks circle{fill:color-mix(in srgb,var(--mut) 45%,transparent);stroke:none}
+.hl-band{fill:color-mix(in srgb,#d23a2a 18%,transparent);stroke:#d23a2a;stroke-width:3;stroke-dasharray:6 4}
+.hl-band.soft{stroke-dasharray:none;stroke-width:2}
+.hl-fold{stroke:#d23a2a;stroke-width:4;stroke-linecap:round}
+.hl-dot,.hl-fill{fill:#d23a2a}
+.hl-ring{fill:none;stroke:#d23a2a;stroke-width:2;opacity:.45}
+@media(prefers-reduced-motion:no-preference){.hl-ring{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes pulse{from{transform:scale(.6);opacity:.7}to{transform:scale(1.5);opacity:0}}
+#cMetodo{flex-wrap:wrap}

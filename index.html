@@ -99,20 +99,20 @@
   <form id="cForm" class="cform">
     <div class="grid">
       <label>Data<input type="date" id="c_data" required></label>
-      <label>Peso (kg)<input id="c_peso" inputmode="decimal" placeholder="78,5"></label>
-      <label>Altura (cm)<input id="c_altura" inputmode="decimal" placeholder="178"></label>
+      <label data-g="peso"><span class="lt">Peso (kg)<button type="button" class="gbtn" data-g="peso" aria-label="Como medir: Peso (kg)">?</button></span><input id="c_peso" inputmode="decimal" placeholder="78,5"></label>
+      <label data-g="altura"><span class="lt">Altura (cm)<button type="button" class="gbtn" data-g="altura" aria-label="Como medir: Altura (cm)">?</button></span><input id="c_altura" inputmode="decimal" placeholder="178"></label>
       <label>Idade<input id="c_idade" inputmode="numeric" placeholder="30"></label>
     </div>
     <div class="blk">CIRCUNFERÊNCIAS (CM)</div>
     <div class="grid">
-      <label>Cintura<input id="c_cintura" inputmode="decimal"></label>
-      <label>Quadril<input id="c_quadril" inputmode="decimal"></label>
-      <label>Abdômen (umbigo)<input id="c_abdomen" inputmode="decimal"></label>
-      <label>Pescoço<input id="c_pescoco" inputmode="decimal"></label>
-      <label>Braço (relaxado)<input id="c_braco" inputmode="decimal"></label>
-      <label>Peitoral<input id="c_peitoral" inputmode="decimal"></label>
-      <label>Coxa (medial)<input id="c_coxa" inputmode="decimal"></label>
-      <label>Panturrilha<input id="c_panturrilha" inputmode="decimal"></label>
+      <label data-g="cintura"><span class="lt">Cintura<button type="button" class="gbtn" data-g="cintura" aria-label="Como medir: Cintura">?</button></span><input id="c_cintura" inputmode="decimal"></label>
+      <label data-g="quadril"><span class="lt">Quadril<button type="button" class="gbtn" data-g="quadril" aria-label="Como medir: Quadril">?</button></span><input id="c_quadril" inputmode="decimal"></label>
+      <label data-g="abdomen"><span class="lt">Abdômen (umbigo)<button type="button" class="gbtn" data-g="abdomen" aria-label="Como medir: Abdômen (umbigo)">?</button></span><input id="c_abdomen" inputmode="decimal"></label>
+      <label data-g="pescoco"><span class="lt">Pescoço<button type="button" class="gbtn" data-g="pescoco" aria-label="Como medir: Pescoço">?</button></span><input id="c_pescoco" inputmode="decimal"></label>
+      <label data-g="braco"><span class="lt">Braço (relaxado)<button type="button" class="gbtn" data-g="braco" aria-label="Como medir: Braço (relaxado)">?</button></span><input id="c_braco" inputmode="decimal"></label>
+      <label data-g="peitoral"><span class="lt">Peitoral<button type="button" class="gbtn" data-g="peitoral" aria-label="Como medir: Peitoral">?</button></span><input id="c_peitoral" inputmode="decimal"></label>
+      <label data-g="coxa"><span class="lt">Coxa (medial)<button type="button" class="gbtn" data-g="coxa" aria-label="Como medir: Coxa (medial)">?</button></span><input id="c_coxa" inputmode="decimal"></label>
+      <label data-g="panturrilha"><span class="lt">Panturrilha<button type="button" class="gbtn" data-g="panturrilha" aria-label="Como medir: Panturrilha">?</button></span><input id="c_panturrilha" inputmode="decimal"></label>
     </div>
     <div class="blk">PERCENTUAL DE GORDURA</div>
     <div class="chips" id="cMetodo" role="radiogroup" aria-label="Método">
@@ -122,15 +122,15 @@
       <button type="button" class="chip" data-m="marinha">Fita métrica</button>
       <button type="button" class="chip" data-m="nenhum">Não medi</button>
     </div>
-    <div class="grid" id="m_informado"><label>% de gordura<input id="c_gord" inputmode="decimal" placeholder="18,5"></label></div>
+    <div class="grid" id="m_informado"><label data-g="gord"><span class="lt">% de gordura<button type="button" class="gbtn" data-g="gord" aria-label="Como medir: % de gordura">?</button></span><input id="c_gord" inputmode="decimal" placeholder="18,5"></label></div>
     <div class="grid" id="m_dobras" hidden>
-      <label>Peitoral / torácica (mm)<input id="d_peitoral" inputmode="decimal"></label>
-      <label>Abdominal (mm)<input id="d_abdominal" inputmode="decimal"></label>
-      <label>Coxa (mm)<input id="d_coxa" inputmode="decimal"></label>
-      <label class="s7">Tricipital (mm)<input id="d_tricipital" inputmode="decimal"></label>
-      <label class="s7">Subescapular (mm)<input id="d_subescapular" inputmode="decimal"></label>
-      <label class="s7">Axilar média (mm)<input id="d_axilar" inputmode="decimal"></label>
-      <label class="s7">Suprailíaca (mm)<input id="d_suprailiaca" inputmode="decimal"></label>
+      <label data-g="d_peitoral"><span class="lt">Peitoral / torácica (mm)<button type="button" class="gbtn" data-g="d_peitoral" aria-label="Como medir: Peitoral / torácica (mm)">?</button></span><input id="d_peitoral" inputmode="decimal"></label>
+      <label data-g="d_abdominal"><span class="lt">Abdominal (mm)<button type="button" class="gbtn" data-g="d_abdominal" aria-label="Como medir: Abdominal (mm)">?</button></span><input id="d_abdominal" inputmode="decimal"></label>
+      <label data-g="d_coxa"><span class="lt">Coxa (mm)<button type="button" class="gbtn" data-g="d_coxa" aria-label="Como medir: Coxa (mm)">?</button></span><input id="d_coxa" inputmode="decimal"></label>
+      <label class="s7" data-g="d_tricipital"><span class="lt">Tricipital (mm)<button type="button" class="gbtn" data-g="d_tricipital" aria-label="Como medir: Tricipital (mm)">?</button></span><input id="d_tricipital" inputmode="decimal"></label>
+      <label class="s7" data-g="d_subescapular"><span class="lt">Subescapular (mm)<button type="button" class="gbtn" data-g="d_subescapular" aria-label="Como medir: Subescapular (mm)">?</button></span><input id="d_subescapular" inputmode="decimal"></label>
+      <label class="s7" data-g="d_axilar"><span class="lt">Axilar média (mm)<button type="button" class="gbtn" data-g="d_axilar" aria-label="Como medir: Axilar média (mm)">?</button></span><input id="d_axilar" inputmode="decimal"></label>
+      <label class="s7" data-g="d_suprailiaca"><span class="lt">Suprailíaca (mm)<button type="button" class="gbtn" data-g="d_suprailiaca" aria-label="Como medir: Suprailíaca (mm)">?</button></span><input id="d_suprailiaca" inputmode="decimal"></label>
     </div>
     <p class="note" id="m_marinha" hidden>Usa pescoço, abdômen (ou cintura) e altura preenchidos acima.</p>
     <p class="calc" id="cCalc"></p>
@@ -161,6 +161,7 @@
 </div>
 
 <nav class="tabs"><div class="nbrand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141516"/><g transform="translate(256 256) scale(0.84) translate(-256 -246)"><path d="M132 268 L212 348 L360 186" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-47.8 372 172)"><rect x="350" y="102" width="44" height="140" rx="14" fill="#d23a2a"/><rect x="402" y="122" width="26" height="100" rx="10" fill="#d23a2a"/></g></g></svg><span>Check-in</span></div><a href="#registrar" data-v="registrar">Registrar</a><a href="#historico" data-v="historico">Histórico</a><a href="#painel" data-v="painel">Painel</a><a href="#corpo" data-v="corpo">Corpo</a></nav>
+<div class="gpop" id="gpop" role="dialog" aria-modal="false" aria-labelledby="gT" hidden><div class="gcard"><button type="button" class="gx" id="gX" aria-label="Fechar">✕</button><div class="gfig" id="gFig"></div><div class="gtx"><h3 id="gT"></h3><p class="gview" id="gV"></p><p id="gTx"></p><p class="note" id="gPe"></p></div></div></div>
 <div class="modal" id="modal"><div><p id="mText"></p><div class="save"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mYes">Excluir</button></div></div></div>
 
 <script type="module" src="/src/main.js"></script>
