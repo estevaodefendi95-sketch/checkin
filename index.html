@@ -88,7 +88,7 @@
   <div class="ccols">
   <div class="card"><div class="sec"><h2>Indicadores</h2></div><div class="ind" id="cInd"></div></div>
   <div class="card"><div class="sec"><h2>Evolução</h2><select id="cMet" aria-label="Medida">
-    <option value="peso">Peso (kg)</option><option value="gordura">% de gordura</option><option value="magra">Massa magra (kg)</option>
+    <option value="peso">Peso (kg)</option><option value="gordura">% de gordura</option><option value="magra">Massa livre de gordura (kg)</option><option value="soma">Soma de dobras (mm)</option><option value="cmb">CMB (cm)</option>
     <option value="cintura">Cintura (cm)</option><option value="imc">IMC</option><option value="rcq">Relação cintura/quadril</option>
     <option value="quadril">Quadril (cm)</option><option value="braco">Braço (cm)</option><option value="coxa">Coxa (cm)</option></select></div>
   <div class="fig" id="figCorpo"><svg></svg></div>
@@ -109,23 +109,28 @@
       <label>Quadril<input id="c_quadril" inputmode="decimal"></label>
       <label>Abdômen (umbigo)<input id="c_abdomen" inputmode="decimal"></label>
       <label>Pescoço<input id="c_pescoco" inputmode="decimal"></label>
-      <label>Braço (contraído)<input id="c_braco" inputmode="decimal"></label>
+      <label>Braço (relaxado)<input id="c_braco" inputmode="decimal"></label>
       <label>Peitoral<input id="c_peitoral" inputmode="decimal"></label>
-      <label>Coxa<input id="c_coxa" inputmode="decimal"></label>
+      <label>Coxa (medial)<input id="c_coxa" inputmode="decimal"></label>
       <label>Panturrilha<input id="c_panturrilha" inputmode="decimal"></label>
     </div>
     <div class="blk">PERCENTUAL DE GORDURA</div>
     <div class="chips" id="cMetodo" role="radiogroup" aria-label="Método">
       <button type="button" class="chip on" data-m="informado">Bioimpedância / balança</button>
+      <button type="button" class="chip" data-m="dobras7">Dobras (7 pontos)</button>
       <button type="button" class="chip" data-m="dobras3">Dobras (3 pontos)</button>
       <button type="button" class="chip" data-m="marinha">Fita métrica</button>
       <button type="button" class="chip" data-m="nenhum">Não medi</button>
     </div>
     <div class="grid" id="m_informado"><label>% de gordura<input id="c_gord" inputmode="decimal" placeholder="18,5"></label></div>
-    <div class="grid" id="m_dobras3" hidden>
-      <label>Peitoral (mm)<input id="d_peitoral" inputmode="decimal"></label>
+    <div class="grid" id="m_dobras" hidden>
+      <label>Peitoral / torácica (mm)<input id="d_peitoral" inputmode="decimal"></label>
       <label>Abdominal (mm)<input id="d_abdominal" inputmode="decimal"></label>
       <label>Coxa (mm)<input id="d_coxa" inputmode="decimal"></label>
+      <label class="s7">Tricipital (mm)<input id="d_tricipital" inputmode="decimal"></label>
+      <label class="s7">Subescapular (mm)<input id="d_subescapular" inputmode="decimal"></label>
+      <label class="s7">Axilar média (mm)<input id="d_axilar" inputmode="decimal"></label>
+      <label class="s7">Suprailíaca (mm)<input id="d_suprailiaca" inputmode="decimal"></label>
     </div>
     <p class="note" id="m_marinha" hidden>Usa pescoço, abdômen (ou cintura) e altura preenchidos acima.</p>
     <p class="calc" id="cCalc"></p>
@@ -143,11 +148,12 @@
       <li><b>Fita:</b> flexível e inextensível, justa na pele sem apertar, paralela ao chão. Meça 2 vezes e use a média.</li>
       <li><b>Cintura:</b> ponto médio entre a última costela e a crista ilíaca, no fim de uma expiração normal.</li>
       <li><b>Abdômen:</b> na altura do umbigo. <b>Quadril:</b> maior circunferência dos glúteos, pés juntos.</li>
-      <li><b>Pescoço:</b> logo abaixo do pomo de adão. <b>Braço:</b> maior volume do bíceps contraído. <b>Coxa:</b> logo abaixo da prega glútea. <b>Panturrilha:</b> maior volume, em pé.</li>
+      <li><b>Pescoço:</b> logo abaixo do pomo de adão. <b>Braço:</b> ponto médio entre ombro e cotovelo, relaxado (é o usado na CMB). <b>Coxa:</b> logo abaixo da prega glútea. <b>Panturrilha:</b> maior volume, em pé.</li>
+      <li><b>Dobras, 7 pontos (protocolo da sua nutricionista):</b> tricipital, subescapular, axilar média, torácica, suprailíaca, abdominal e coxa. O app usa Jackson &amp; Pollock (7) com a equação de Siri, que reproduz os valores do WebDiet quando a idade está preenchida.</li>
       <li><b>Dobras (Jackson &amp; Pollock, 3 pontos, homens):</b> lado direito, com adipômetro. Peitoral: diagonal, metade entre axila e mamilo. Abdominal: vertical, 2 cm à direita do umbigo. Coxa: vertical, meio da coxa à frente. Meça 2 a 3 vezes e use a média. O ideal é sempre a mesma pessoa medir.</li>
       <li><b>Bioimpedância:</b> varia com hidratação. Mesmo aparelho, mesmo horário, sem treino ou álcool nas 12 h anteriores.</li>
     </ul>
-    <p class="note">Referências: IMC e circunferência da cintura (OMS); relação cintura/quadril e cintura/altura (ABESO/OMS); dobras: Jackson &amp; Pollock (1978) com equação de Siri; fita: método da Marinha dos EUA (Hodgdon &amp; Beckett). Fórmulas de gordura para homens.</p>
+    <p class="note">Referências: CMB = braço − π × dobra tricipital; massa residual = 24,1% do peso (homens, Würch). IMC e circunferência da cintura (OMS); relação cintura/quadril e cintura/altura (ABESO/OMS); dobras: Jackson &amp; Pollock (1978) com equação de Siri; fita: método da Marinha dos EUA (Hodgdon &amp; Beckett). Fórmulas de gordura para homens.</p>
   </details>
   </div>
   </div>

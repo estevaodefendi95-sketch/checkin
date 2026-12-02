@@ -221,13 +221,19 @@ const CAMPOS=["peso","altura","idade","cintura","quadril","abdomen","pescoco","b
 const avCol=()=>supabase.schema("checkin").from("avaliacoes");
 const fx=(v,d=1)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
 function jp3(s,idade){if(!s||!idade)return null;const D=1.10938-0.0008267*s+0.0000016*s*s-0.0002574*idade;return 495/D-450}
+function jp7(s,idade){if(!s||!idade)return null;const D=1.112-0.00043499*s+0.00000055*s*s-0.00028826*idade;return 495/D-450}
+const D7=["peitoral","abdominal","coxa","tricipital","subescapular","axilar","suprailiaca"];
+function soma7(d){d=d||{};const v=D7.map(k=>num(d[k]));return v.some(x=>x==null)?null:v.reduce((a,b)=>a+b,0)}
 function marinha(alt,cint,pesc){if(!alt||!cint||!pesc||cint<=pesc)return null;return 495/(1.0324-0.19077*Math.log10(cint-pesc)+0.15456*Math.log10(alt))-450}
 function gordura(a){if(a.metodo==="informado")return num(a.gordura_pct);
  if(a.metodo==="dobras3"){const d=a.dobras||{};const s=[d.peitoral,d.abdominal,d.coxa].map(num);if(s.some(x=>x==null))return null;return jp3(s[0]+s[1]+s[2],num(a.idade))}
+ if(a.metodo==="dobras7"){const s=soma7(a.dobras);const c=s!=null?jp7(s,num(a.idade)):null;return c!=null?c:num(a.gordura_pct)}
  if(a.metodo==="marinha")return marinha(num(a.altura),num(a.abdomen)||num(a.cintura),num(a.pescoco));return null}
 function deriv(a){const p=num(a.peso),h=num(a.altura),c=num(a.cintura),q=num(a.quadril);const g=gordura(a);
  return{imc:p&&h?p/((h/100)**2):null,rcq:c&&q?c/q:null,rce:c&&h?c/h:null,gord:g!=null&&isFinite(g)?g:null,
-  mg:g!=null&&p?p*g/100:null,mm:g!=null&&p?p*(1-g/100):null}}
+  mg:g!=null&&p?p*g/100:null,mm:g!=null&&p?p*(1-g/100):null,res:p?p*0.241:null,
+  soma:a.metodo==="dobras7"?soma7(a.dobras):a.metodo==="dobras3"?(()=>{const d=a.dobras||{};const v=["peitoral","abdominal","coxa"].map(k=>num(d[k]));return v.some(x=>x==null)?null:v[0]+v[1]+v[2]})():null,
+  cmb:num(a.braco)&&num((a.dobras||{}).tricipital)?num(a.braco)-Math.PI*num(a.dobras.tricipital)/10:null}}
 const clsIMC=v=>v==null?null:v<18.5?["Baixo peso","at"]:v<25?["Adequado","ok"]:v<30?["Sobrepeso","at"]:v<35?["Obesidade I","al"]:v<40?["Obesidade II","al"]:["Obesidade III","al"];
 const clsCint=v=>v==null?null:v<94?["Adequada","ok"]:v<102?["Risco aumentado","at"]:["Risco muito aumentado","al"];
 const clsRCQ=v=>v==null?null:v<0.90?["Adequada","ok"]:["Risco aumentado","al"];
@@ -238,42 +244,44 @@ async function loadCorpo(){if(!col)return;const{data,error}=await avCol().select
  avals=data.map(r=>Object.assign({},r,{_d:deriv(r)}));if(location.hash==="#corpo")renderCorpo();prefill()}
 function prefill(){if(cEdit)return;const l=avals[avals.length-1];$("#c_data").value=iso(new Date());
  if(l){if(!$("#c_altura").value&&l.altura)$("#c_altura").value=String(l.altura).replace(".",",");if(!$("#c_idade").value&&l.idade)$("#c_idade").value=l.idade}}
+const bry=s=>br(s)+"/"+s.slice(2,4);
 function delta(k,f=x=>x){if(avals.length<2)return"";const a=f(avals[0]),b=f(avals[avals.length-1]);if(a==null||b==null)return"";const d=b-a;
- return`<div class="d">${d>0?"+":""}${fx(d)} desde ${br(avals[0].data)}</div>`}
+ return`<div class="d">${d>0?"+":""}${fx(d)} desde ${bry(avals[0].data)}</div>`}
 function renderCorpo(){const l=avals[avals.length-1];
  $("#cUlt").textContent=l?"última: "+br(l.data)+"/"+l.data.slice(0,4):"";
  if(!l){$("#cKpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">Nenhuma avaliação ainda. Preencha a primeira abaixo: peso, altura e cintura já liberam IMC e risco.</div></div>';$("#cInd").innerHTML='<p class="note">IMC, cintura, relações e % de gordura aparecem aqui depois da primeira avaliação.</p>';$("#cTab").innerHTML='<tbody><tr><td class="note">Nenhuma avaliação ainda.</td></tr></tbody>';chart("figCorpo",[],v=>fx(v));$("#noteCorpo").textContent="";return}
  const d=l._d;
- $("#cKpis").innerHTML=[[fx(l.peso),"kg · peso",delta("peso",a=>num(a.peso))],[fx(d.gord),"% de gordura",delta("g",a=>a._d.gord)],[fx(d.mm),"kg · massa magra",delta("mm",a=>a._d.mm)],[fx(l.cintura),"cm · cintura",delta("c",a=>num(a.cintura))]]
+ $("#cKpis").innerHTML=[[fx(l.peso),"kg · peso",delta("peso",a=>num(a.peso))],[fx(d.gord),"% de gordura",delta("g",a=>a._d.gord)],[fx(d.mm),"kg · massa livre de gordura",delta("mm",a=>a._d.mm)],[fx(l.cintura),"cm · cintura",delta("c",a=>num(a.cintura))]]
   .map(([v,lb,dl])=>`<div class="kpi"><div class="num">${v}</div><div class="l">${lb}</div>${dl}</div>`).join("");
- const rows=[["IMC",fx(d.imc),clsIMC(d.imc)],["Cintura",l.cintura?fx(l.cintura)+" cm":"—",clsCint(num(l.cintura))],["Relação cintura/quadril",fx(d.rcq,2),clsRCQ(d.rcq)],["Relação cintura/altura",fx(d.rce,2),clsRCE(d.rce)],["% de gordura",d.gord!=null?fx(d.gord)+"%":"—",clsG(d.gord)],["Massa gorda",d.mg!=null?fx(d.mg)+" kg":"—",null]];
+ const rows=[["IMC",fx(d.imc),clsIMC(d.imc)],["Cintura",l.cintura?fx(l.cintura)+" cm":"—",clsCint(num(l.cintura))],["Relação cintura/quadril",fx(d.rcq,2),clsRCQ(d.rcq)],["Relação cintura/altura",fx(d.rce,2),clsRCE(d.rce)],["% de gordura",d.gord!=null?fx(d.gord)+"%":"—",clsG(d.gord)],["Massa gorda",d.mg!=null?fx(d.mg)+" kg":"—",null],["Massa livre de gordura",d.mm!=null?fx(d.mm)+" kg":"—",null],["Massa residual",d.res!=null?fx(d.res)+" kg":"—",null],["Soma de dobras",d.soma!=null?fx(d.soma,0)+" mm":"—",null],["CMB (braço muscular)",d.cmb!=null?fx(d.cmb)+" cm":"—",null]];
  $("#cInd").innerHTML=rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><span><b>${v}</b>${tag(c)}</span></div>`).join("")+
   '<p class="note">IMC não separa músculo de gordura: quem treina força pode ter IMC de sobrepeso com pouca gordura. Use junto com cintura e % de gordura.</p>';
  drawCorpo();
- const cols=[["Data",a=>br(a.data)+"/"+a.data.slice(2,4)],["Peso",a=>fx(a.peso)],["IMC",a=>fx(a._d.imc)],["% G",a=>fx(a._d.gord)],["M. magra",a=>fx(a._d.mm)],["Cintura",a=>fx(a.cintura)],["Quadril",a=>fx(a.quadril)],["RCQ",a=>fx(a._d.rcq,2)],["Braço",a=>fx(a.braco)],["Coxa",a=>fx(a.coxa)]];
+ const cols=[["Data",a=>br(a.data)+"/"+a.data.slice(2,4)],["Peso",a=>fx(a.peso)],["IMC",a=>fx(a._d.imc)],["% G",a=>fx(a._d.gord)],["MLG",a=>fx(a._d.mm)],["Σ dobras",a=>fx(a._d.soma,0)],["Cintura",a=>fx(a.cintura)],["Quadril",a=>fx(a.quadril)],["RCQ",a=>fx(a._d.rcq,2)],["Braço",a=>fx(a.braco)],["Coxa",a=>fx(a.coxa)]];
  $("#cTab").innerHTML="<thead><tr>"+cols.map(c=>`<th>${c[0]}</th>`).join("")+"<th></th></tr></thead><tbody>"+avals.slice().reverse().map(a=>"<tr>"+cols.map(c=>`<td>${esc(c[1](a))}</td>`).join("")+`<td><button class="btn sm" data-ced="${esc(a.id)}">Editar</button><button class="btn sm" data-cdel="${esc(a.id)}" aria-label="Excluir">✕</button></td></tr>`).join("")+"</tbody>"}
-function drawCorpo(){const m=$("#cMet").value;const get={peso:a=>num(a.peso),gordura:a=>a._d.gord,magra:a=>a._d.mm,cintura:a=>num(a.cintura),imc:a=>a._d.imc,rcq:a=>a._d.rcq,quadril:a=>num(a.quadril),braco:a=>num(a.braco),coxa:a=>num(a.coxa)}[m];
- const pts=avals.map(a=>({l:br(a.data),y:get(a)})).filter(p=>p.y!=null&&isFinite(p.y));const dg=m==="rcq"?2:1;
+function drawCorpo(){const m=$("#cMet").value;const get={peso:a=>num(a.peso),gordura:a=>a._d.gord,magra:a=>a._d.mm,soma:a=>a._d.soma,cmb:a=>a._d.cmb,cintura:a=>num(a.cintura),imc:a=>a._d.imc,rcq:a=>a._d.rcq,quadril:a=>num(a.quadril),braco:a=>num(a.braco),coxa:a=>num(a.coxa)}[m];
+ const pts=avals.map(a=>({l:bry(a.data),y:get(a)})).filter(p=>p.y!=null&&isFinite(p.y));const dg=m==="rcq"?2:1;
  chart("figCorpo",pts,v=>fx(v,dg),false,v=>fx(v,dg));$("#noteCorpo").textContent=pts.length<2?"Registre pelo menos duas avaliações para ver a linha de evolução.":""}
 $("#cMet").addEventListener("change",drawCorpo);
 function setMetodo(m){cMetodo=m;document.querySelectorAll("#cMetodo .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-checked",b.dataset.m===m)});
- ["informado","dobras3","marinha"].forEach(k=>$("#m_"+k).hidden=k!==m);calcPrev()}
+ $("#m_informado").hidden=m!=="informado";$("#m_marinha").hidden=m!=="marinha";$("#m_dobras").hidden=!(m==="dobras3"||m==="dobras7");
+ document.querySelectorAll("#m_dobras .s7").forEach(l=>l.hidden=m!=="dobras7");calcPrev()}
 $("#cMetodo").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setMetodo(b.dataset.m)});
 function formObj(){const o={data:$("#c_data").value,metodo:cMetodo,notas:$("#c_notas").value.trim()};CAMPOS.forEach(k=>o[k]=num($("#c_"+k).value));
- o.gordura_pct=num($("#c_gord").value);o.dobras={peitoral:num($("#d_peitoral").value),abdominal:num($("#d_abdominal").value),coxa:num($("#d_coxa").value)};return o}
+ o.gordura_pct=num($("#c_gord").value);o.dobras={};D7.forEach(k=>o.dobras[k]=num($("#d_"+k).value));return o}
 function calcPrev(){const o=formObj();const d=deriv(o);const p=[];if(d.imc)p.push("IMC "+fx(d.imc));if(d.rcq)p.push("RCQ "+fx(d.rcq,2));if(d.rce)p.push("RCE "+fx(d.rce,2));
- if(d.gord!=null)p.push(fx(d.gord)+"% de gordura · massa magra "+fx(d.mm)+" kg");else if(cMetodo==="dobras3")p.push("Preencha as 3 dobras e a idade");else if(cMetodo==="marinha")p.push("Preencha altura, pescoço e abdômen/cintura");
+ if(d.gord!=null)p.push(fx(d.gord)+"% de gordura · massa magra "+fx(d.mm)+" kg");else if(cMetodo==="dobras3")p.push("Preencha as 3 dobras e a idade");else if(cMetodo==="dobras7")p.push("Preencha as 7 dobras e a idade");else if(cMetodo==="marinha")p.push("Preencha altura, pescoço e abdômen/cintura");
  $("#cCalc").textContent=p.join(" · ")}
 $("#cForm").addEventListener("input",calcPrev);
 function fillForm(a){cEdit=a?a.id:null;$("#cFormT").textContent=a?"Editar avaliação de "+br(a.data):"Nova avaliação";$("#cNova").hidden=!a;$("#cSalvar").textContent=a?"Atualizar avaliação":"Salvar avaliação";
  $("#c_data").value=a?a.data:iso(new Date());CAMPOS.forEach(k=>$("#c_"+k).value=a&&a[k]!=null?String(a[k]).replace(".",","):"");
- $("#c_gord").value=a&&a.gordura_pct!=null?String(a.gordura_pct).replace(".",","):"";const d=(a&&a.dobras)||{};["peitoral","abdominal","coxa"].forEach(k=>$("#d_"+k).value=d[k]!=null?String(d[k]).replace(".",","):"");
+ $("#c_gord").value=a&&a.gordura_pct!=null?String(a.gordura_pct).replace(".",","):"";const d=(a&&a.dobras)||{};D7.forEach(k=>$("#d_"+k).value=d[k]!=null?String(d[k]).replace(".",","):"");
  $("#c_notas").value=a?a.notas||"":"";setMetodo(a?a.metodo:"informado");if(!a)prefill();$("#cMsg").textContent=""}
 $("#cNova").addEventListener("click",()=>fillForm(null));
 $("#cForm").addEventListener("submit",async e=>{e.preventDefault();const o=formObj();const msg=$("#cMsg");
  if(!o.data){msg.textContent="Escolha a data.";return}if(!CAMPOS.some(k=>o[k]!=null)&&o.gordura_pct==null){msg.textContent="Preencha pelo menos uma medida.";return}
  if(!col){msg.textContent="Entre na sua conta para salvar.";return}
- const g=gordura(o);const row={data:o.data,metodo:o.metodo,notas:o.notas,dobras:o.metodo==="dobras3"?o.dobras:{},gordura_pct:g!=null&&isFinite(g)?Math.round(g*10)/10:null};CAMPOS.forEach(k=>row[k]=o[k]);
+ const g=gordura(o);const row={data:o.data,metodo:o.metodo,notas:o.notas,dobras:o.metodo==="dobras3"?{peitoral:o.dobras.peitoral,abdominal:o.dobras.abdominal,coxa:o.dobras.coxa}:o.metodo==="dobras7"?o.dobras:{},gordura_pct:g!=null&&isFinite(g)?Math.round(g*10)/10:null};CAMPOS.forEach(k=>row[k]=o[k]);
  $("#cSalvar").disabled=true;msg.textContent="Salvando…";
  const r=cEdit?await avCol().update(row).eq("id",cEdit):await avCol().insert(row);$("#cSalvar").disabled=false;
  if(r.error){msg.textContent=navigator.onLine===false?"Sem internet. Tente quando voltar a conexão.":"Não salvou. Confira os números e tente de novo.";return}
