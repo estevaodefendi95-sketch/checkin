@@ -242,7 +242,7 @@ function delta(k,f=x=>x){if(avals.length<2)return"";const a=f(avals[0]),b=f(aval
  return`<div class="d">${d>0?"+":""}${fx(d)} desde ${br(avals[0].data)}</div>`}
 function renderCorpo(){const l=avals[avals.length-1];
  $("#cUlt").textContent=l?"última: "+br(l.data)+"/"+l.data.slice(0,4):"";
- if(!l){$("#cKpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">Nenhuma avaliação ainda. Preencha a primeira abaixo: peso, altura e cintura já liberam IMC e risco.</div></div>';$("#cInd").innerHTML="";$("#cTab").innerHTML="";chart("figCorpo",[],v=>fx(v));$("#noteCorpo").textContent="";return}
+ if(!l){$("#cKpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">Nenhuma avaliação ainda. Preencha a primeira abaixo: peso, altura e cintura já liberam IMC e risco.</div></div>';$("#cInd").innerHTML='<p class="note">IMC, cintura, relações e % de gordura aparecem aqui depois da primeira avaliação.</p>';$("#cTab").innerHTML='<tbody><tr><td class="note">Nenhuma avaliação ainda.</td></tr></tbody>';chart("figCorpo",[],v=>fx(v));$("#noteCorpo").textContent="";return}
  const d=l._d;
  $("#cKpis").innerHTML=[[fx(l.peso),"kg · peso",delta("peso",a=>num(a.peso))],[fx(d.gord),"% de gordura",delta("g",a=>a._d.gord)],[fx(d.mm),"kg · massa magra",delta("mm",a=>a._d.mm)],[fx(l.cintura),"cm · cintura",delta("c",a=>num(a.cintura))]]
   .map(([v,lb,dl])=>`<div class="kpi"><div class="num">${v}</div><div class="l">${lb}</div>${dl}</div>`).join("");

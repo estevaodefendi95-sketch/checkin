@@ -116,8 +116,9 @@ textarea{width:100%;min-height:76px;resize:vertical}
 [hidden]{display:none!important}
 
 .tabs a{font-size:16px}
-.cform .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cform .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 @media(max-width:600px){.cform .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cform input[type=date]{min-width:0;font-size:15px}
 .cform label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .cform input{width:100%}
 .cform .full{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
@@ -138,3 +139,56 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .guia ul{padding-left:18px;margin:8px 0}.guia li{margin:6px 0}
 .brand{white-space:nowrap}
 @media(max-width:600px){h1.brand{font-size:32px}.logo{width:34px;height:34px}.acct{gap:8px}.acct .sub{font-size:13px}}
+
+/* ===== layouts por tamanho de tela ===== */
+.nbrand{display:none}
+.plan{container-type:inline-size}
+@container (min-width:620px){
+  .ex{grid-template-columns:44px minmax(0,1fr) auto;align-items:center}
+  .ex .fields{grid-column:3;grid-row:1;margin-top:0;justify-content:flex-end;flex-wrap:nowrap}
+  .ex .calc,.ex .last{grid-column:2/4}
+  .ex:has(.f:nth-child(3)){grid-template-columns:44px minmax(0,1fr)}
+  .ex:has(.f:nth-child(3)) .fields{grid-column:2;grid-row:auto;flex-wrap:wrap;margin-top:6px;justify-content:flex-start}
+  .ex:has(.f:nth-child(3)) .calc,.ex:has(.f:nth-child(3)) .last{grid-column:2}
+}
+/* tablet */
+@media(min-width:600px){
+  .wrap{max-width:980px;padding:0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 18px 16px}
+  .card>.sec:first-child{margin-top:12px}
+  .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+  .ccols{display:grid;gap:18px;align-items:start}
+  .ccols2{display:grid;gap:18px;margin-top:18px}
+  .cside{display:grid;gap:18px;align-content:start}
+  .cside .guia{margin:0}
+  .hist li{padding:14px 0}
+  .end{padding:20px}
+  .fig{min-height:240px}
+  .week{gap:10px}
+}
+@media(min-width:900px){.ccols{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+/* desktop: menu lateral, ficha + painel de fechamento lado a lado */
+@media(min-width:1024px){
+  body{padding-bottom:32px;padding-left:240px}
+  .tabs{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:22px 14px;padding-bottom:22px}
+  .tabs .nbrand{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif;padding:0 8px 22px}
+  .tabs .nbrand .logo{width:40px;height:40px}
+  .tabs a{flex:none;max-width:none;text-align:left;border-top:0;border-left:3px solid transparent;border-radius:8px;padding:12px 14px;font-size:19px}
+  .tabs a.on{border-left-color:var(--acc);background:var(--soft)}
+  .tabs a:hover{background:var(--soft);color:var(--ink)}
+  .top .brand{display:none}
+  .top{justify-content:flex-end}
+  header{padding-top:14px}
+  .wrap{max-width:1240px;padding:0 36px}
+  #form{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+  .end{position:sticky;top:20px;margin-top:6px}
+  .hist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fig{min-height:280px}
+  .ccols2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+}
+@media(min-width:1440px){
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pgrid .card:nth-child(1){grid-row:span 1}
+}
+.scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}

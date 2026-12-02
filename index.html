@@ -62,36 +62,40 @@
 <section class="view" id="v-painel">
   <div class="sec"><h2 id="pTitle">Painel</h2><input type="month" id="pMonth" aria-label="Mês"></div>
   <div class="kpis" id="kpis"></div>
-  <div class="sec"><h2>Calendário do mês</h2></div>
+  <div class="pgrid">
+  <div class="card"><div class="sec"><h2>Calendário do mês</h2></div>
   <div class="cal" id="cal"></div>
-  <div class="legend" id="legend"></div>
-  <div class="sec"><h2>Dias por semana</h2><span class="sub">últimas 12 semanas</span></div>
-  <div class="bars" id="wkBars"></div>
-  <div class="sec"><h2>Evolução de carga</h2><select id="exSel" aria-label="Exercício"></select></div>
+  <div class="legend" id="legend"></div></div>
+  <div class="card"><div class="sec"><h2>Dias por semana</h2><span class="sub">últimas 12 semanas</span></div>
+  <div class="bars" id="wkBars"></div></div>
+  <div class="card"><div class="sec"><h2>Evolução de carga</h2><select id="exSel" aria-label="Exercício"></select></div>
   <div class="fig" id="figCarga"><svg></svg></div>
-  <p class="note" id="noteCarga"></p>
-  <div class="sec"><h2>Corrida</h2><select id="runSel" aria-label="Métrica de corrida"><option value="tiros">Tiros · velocidade (km/h)</option><option value="longao">Longão · pace (min/km)</option></select></div>
+  <p class="note" id="noteCarga"></p></div>
+  <div class="card"><div class="sec"><h2>Corrida</h2><select id="runSel" aria-label="Métrica de corrida"><option value="tiros">Tiros · velocidade (km/h)</option><option value="longao">Longão · pace (min/km)</option></select></div>
   <div class="fig" id="figRun"><svg></svg></div>
-  <p class="note" id="noteRun"></p>
-  <div class="sec"><h2>Metcon / Hyrox</h2><select id="metSel" aria-label="Metcon"><option value="metconseg">Metcon de segunda</option><option value="hyroxsex">Simulador de sexta</option></select></div>
+  <p class="note" id="noteRun"></p></div>
+  <div class="card"><div class="sec"><h2>Metcon / Hyrox</h2><select id="metSel" aria-label="Metcon"><option value="metconseg">Metcon de segunda</option><option value="hyroxsex">Simulador de sexta</option></select></div>
   <div class="fig" id="figMet"><svg></svg></div>
-  <p class="note" id="noteMet"></p>
-  <div class="sec"><h2>Por treino</h2><span class="sub">no mês</span></div>
-  <div class="bars" id="byT"></div>
+  <p class="note" id="noteMet"></p></div>
+  <div class="card"><div class="sec"><h2>Por treino</h2><span class="sub">no mês</span></div>
+  <div class="bars" id="byT"></div></div>
+  </div>
 </section>
 
 <section class="view" id="v-corpo">
   <div class="sec"><h2>Evolução física</h2><span class="sub" id="cUlt"></span></div>
   <div class="kpis" id="cKpis"></div>
-  <div class="ind" id="cInd"></div>
-  <div class="sec"><h2>Evolução</h2><select id="cMet" aria-label="Medida">
+  <div class="ccols">
+  <div class="card"><div class="sec"><h2>Indicadores</h2></div><div class="ind" id="cInd"></div></div>
+  <div class="card"><div class="sec"><h2>Evolução</h2><select id="cMet" aria-label="Medida">
     <option value="peso">Peso (kg)</option><option value="gordura">% de gordura</option><option value="magra">Massa magra (kg)</option>
     <option value="cintura">Cintura (cm)</option><option value="imc">IMC</option><option value="rcq">Relação cintura/quadril</option>
     <option value="quadril">Quadril (cm)</option><option value="braco">Braço (cm)</option><option value="coxa">Coxa (cm)</option></select></div>
   <div class="fig" id="figCorpo"><svg></svg></div>
-  <p class="note" id="noteCorpo"></p>
-
-  <div class="sec"><h2 id="cFormT">Nova avaliação</h2><button class="btn sm" id="cNova" type="button" hidden>Nova</button></div>
+  <p class="note" id="noteCorpo"></p></div>
+  </div>
+  <div class="ccols2">
+  <div class="card"><div class="sec"><h2 id="cFormT">Nova avaliação</h2><button class="btn sm" id="cNova" type="button" hidden>Nova</button></div>
   <form id="cForm" class="cform">
     <div class="grid">
       <label>Data<input type="date" id="c_data" required></label>
@@ -127,10 +131,10 @@
     <p class="calc" id="cCalc"></p>
     <label class="full">Observações<textarea id="c_notas" placeholder="Jejum? Horário? Quem mediu? Algo diferente na semana?"></textarea></label>
     <div class="save"><button class="btn pri" id="cSalvar" type="submit">Salvar avaliação</button><span class="msg" id="cMsg"></span></div>
-  </form>
-
-  <div class="sec"><h2>Avaliações</h2></div>
-  <div class="scroll"><table class="tbl" id="cTab"></table></div>
+  </form></div>
+  <div class="cside">
+  <div class="card"><div class="sec"><h2>Avaliações</h2></div>
+  <div class="scroll"><table class="tbl" id="cTab"></table></div></div>
 
   <details class="guia">
     <summary>Como medir (protocolo)</summary>
@@ -145,10 +149,12 @@
     </ul>
     <p class="note">Referências: IMC e circunferência da cintura (OMS); relação cintura/quadril e cintura/altura (ABESO/OMS); dobras: Jackson &amp; Pollock (1978) com equação de Siri; fita: método da Marinha dos EUA (Hodgdon &amp; Beckett). Fórmulas de gordura para homens.</p>
   </details>
+  </div>
+  </div>
 </section>
 </div>
 
-<nav class="tabs"><a href="#registrar" data-v="registrar">Registrar</a><a href="#historico" data-v="historico">Histórico</a><a href="#painel" data-v="painel">Painel</a><a href="#corpo" data-v="corpo">Corpo</a></nav>
+<nav class="tabs"><div class="nbrand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141516"/><g transform="translate(256 256) scale(0.84) translate(-256 -246)"><path d="M132 268 L212 348 L360 186" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-47.8 372 172)"><rect x="350" y="102" width="44" height="140" rx="14" fill="#d23a2a"/><rect x="402" y="122" width="26" height="100" rx="10" fill="#d23a2a"/></g></g></svg><span>Check-in</span></div><a href="#registrar" data-v="registrar">Registrar</a><a href="#historico" data-v="historico">Histórico</a><a href="#painel" data-v="painel">Painel</a><a href="#corpo" data-v="corpo">Corpo</a></nav>
 <div class="modal" id="modal"><div><p id="mText"></p><div class="save"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mYes">Excluir</button></div></div></div>
 
 <script type="module" src="/src/main.js"></script>
