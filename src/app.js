@@ -159,6 +159,7 @@ $("#hist").addEventListener("click",e=>{const ed=e.target.closest("[data-ed]"),d
  if(dl){pendingDel=dl.dataset.del;const s=sessions.find(x=>x.id===pendingDel);$("#mText").textContent="Excluir o treino "+(TMAP[s.treino]||{}).c+" de "+br(s.date)+"? Não dá para desfazer.";$("#modal").classList.add("on")}});
 $("#mNo").addEventListener("click",()=>{pendingDel=null;$("#modal").classList.remove("on")});
 $("#mYes").addEventListener("click",async()=>{const id=pendingDel;$("#modal").classList.remove("on");if(!id)return;
+ if(id.startsWith("aval:")){const{error}=await avCol().delete().eq("id",id.slice(5));if(error){banner("Não foi possível excluir agora.");return}await loadCorpo();renderCorpo();return}
  try{if(col){const{error}=await col.delete().eq("id",id);if(error)throw error}sessions=sessions.filter(s=>s.id!==id);if(cur&&cur.id===id){cur=newSession(cur.date);saveDraft()}renderAll()}catch(err){banner("Não foi possível excluir agora. Tente de novo.")}});
 
 /* ---------- painel ---------- */
@@ -207,16 +208,84 @@ function drawMet(){const id=$("#metSel").value;const pts=series(id,it=>toSec(it.
 $("#pMonth").addEventListener("change",renderPanel);$("#exSel").addEventListener("change",drawCarga);$("#runSel").addEventListener("change",drawRun);$("#metSel").addEventListener("change",drawMet);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||"#registrar").slice(1);const ok=["registrar","historico","painel"].includes(v)?v:"registrar";
+function route(){const v=(location.hash||"#registrar").slice(1);const ok=["registrar","historico","painel","corpo"].includes(v)?v:"registrar";
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+ok));document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===ok));
- if(ok==="painel")renderPanel();if(ok==="historico")renderHist();renderWeek()}
+ if(ok==="painel")renderPanel();if(ok==="historico")renderHist();if(ok==="corpo")renderCorpo();renderWeek()}
 window.addEventListener("hashchange",route);
 function renderAll(){renderWeek();renderHist();if(location.hash==="#painel")renderPanel();if(cur&&!document.activeElement.closest?.("#form"))renderForm()}
+
+
+/* ---------- corpo: avaliação física ---------- */
+let avals=[];let cEdit=null;let cMetodo="informado";
+const CAMPOS=["peso","altura","idade","cintura","quadril","abdomen","pescoco","braco","peitoral","coxa","panturrilha"];
+const avCol=()=>supabase.schema("checkin").from("avaliacoes");
+const fx=(v,d=1)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function jp3(s,idade){if(!s||!idade)return null;const D=1.10938-0.0008267*s+0.0000016*s*s-0.0002574*idade;return 495/D-450}
+function marinha(alt,cint,pesc){if(!alt||!cint||!pesc||cint<=pesc)return null;return 495/(1.0324-0.19077*Math.log10(cint-pesc)+0.15456*Math.log10(alt))-450}
+function gordura(a){if(a.metodo==="informado")return num(a.gordura_pct);
+ if(a.metodo==="dobras3"){const d=a.dobras||{};const s=[d.peitoral,d.abdominal,d.coxa].map(num);if(s.some(x=>x==null))return null;return jp3(s[0]+s[1]+s[2],num(a.idade))}
+ if(a.metodo==="marinha")return marinha(num(a.altura),num(a.abdomen)||num(a.cintura),num(a.pescoco));return null}
+function deriv(a){const p=num(a.peso),h=num(a.altura),c=num(a.cintura),q=num(a.quadril);const g=gordura(a);
+ return{imc:p&&h?p/((h/100)**2):null,rcq:c&&q?c/q:null,rce:c&&h?c/h:null,gord:g!=null&&isFinite(g)?g:null,
+  mg:g!=null&&p?p*g/100:null,mm:g!=null&&p?p*(1-g/100):null}}
+const clsIMC=v=>v==null?null:v<18.5?["Baixo peso","at"]:v<25?["Adequado","ok"]:v<30?["Sobrepeso","at"]:v<35?["Obesidade I","al"]:v<40?["Obesidade II","al"]:["Obesidade III","al"];
+const clsCint=v=>v==null?null:v<94?["Adequada","ok"]:v<102?["Risco aumentado","at"]:["Risco muito aumentado","al"];
+const clsRCQ=v=>v==null?null:v<0.90?["Adequada","ok"]:["Risco aumentado","al"];
+const clsRCE=v=>v==null?null:v<0.50?["Adequada","ok"]:v<0.60?["Atenção","at"]:["Risco elevado","al"];
+const clsG=v=>v==null?null:v<6?["Abaixo do essencial","at"]:v<14?["Atleta","ok"]:v<18?["Boa forma","ok"]:v<25?["Média","at"]:["Acima da média","al"];
+const tag=c=>c?`<span class="tag2 t-${c[1]}">${esc(c[0])}</span>`:"";
+async function loadCorpo(){if(!col)return;const{data,error}=await avCol().select("*").order("data",{ascending:true});if(error)return;
+ avals=data.map(r=>Object.assign({},r,{_d:deriv(r)}));if(location.hash==="#corpo")renderCorpo();prefill()}
+function prefill(){if(cEdit)return;const l=avals[avals.length-1];$("#c_data").value=iso(new Date());
+ if(l){if(!$("#c_altura").value&&l.altura)$("#c_altura").value=String(l.altura).replace(".",",");if(!$("#c_idade").value&&l.idade)$("#c_idade").value=l.idade}}
+function delta(k,f=x=>x){if(avals.length<2)return"";const a=f(avals[0]),b=f(avals[avals.length-1]);if(a==null||b==null)return"";const d=b-a;
+ return`<div class="d">${d>0?"+":""}${fx(d)} desde ${br(avals[0].data)}</div>`}
+function renderCorpo(){const l=avals[avals.length-1];
+ $("#cUlt").textContent=l?"última: "+br(l.data)+"/"+l.data.slice(0,4):"";
+ if(!l){$("#cKpis").innerHTML='<div class="kpi" style="grid-column:1/-1"><div class="l">Nenhuma avaliação ainda. Preencha a primeira abaixo: peso, altura e cintura já liberam IMC e risco.</div></div>';$("#cInd").innerHTML="";$("#cTab").innerHTML="";chart("figCorpo",[],v=>fx(v));$("#noteCorpo").textContent="";return}
+ const d=l._d;
+ $("#cKpis").innerHTML=[[fx(l.peso),"kg · peso",delta("peso",a=>num(a.peso))],[fx(d.gord),"% de gordura",delta("g",a=>a._d.gord)],[fx(d.mm),"kg · massa magra",delta("mm",a=>a._d.mm)],[fx(l.cintura),"cm · cintura",delta("c",a=>num(a.cintura))]]
+  .map(([v,lb,dl])=>`<div class="kpi"><div class="num">${v}</div><div class="l">${lb}</div>${dl}</div>`).join("");
+ const rows=[["IMC",fx(d.imc),clsIMC(d.imc)],["Cintura",l.cintura?fx(l.cintura)+" cm":"—",clsCint(num(l.cintura))],["Relação cintura/quadril",fx(d.rcq,2),clsRCQ(d.rcq)],["Relação cintura/altura",fx(d.rce,2),clsRCE(d.rce)],["% de gordura",d.gord!=null?fx(d.gord)+"%":"—",clsG(d.gord)],["Massa gorda",d.mg!=null?fx(d.mg)+" kg":"—",null]];
+ $("#cInd").innerHTML=rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><span><b>${v}</b>${tag(c)}</span></div>`).join("")+
+  '<p class="note">IMC não separa músculo de gordura: quem treina força pode ter IMC de sobrepeso com pouca gordura. Use junto com cintura e % de gordura.</p>';
+ drawCorpo();
+ const cols=[["Data",a=>br(a.data)+"/"+a.data.slice(2,4)],["Peso",a=>fx(a.peso)],["IMC",a=>fx(a._d.imc)],["% G",a=>fx(a._d.gord)],["M. magra",a=>fx(a._d.mm)],["Cintura",a=>fx(a.cintura)],["Quadril",a=>fx(a.quadril)],["RCQ",a=>fx(a._d.rcq,2)],["Braço",a=>fx(a.braco)],["Coxa",a=>fx(a.coxa)]];
+ $("#cTab").innerHTML="<thead><tr>"+cols.map(c=>`<th>${c[0]}</th>`).join("")+"<th></th></tr></thead><tbody>"+avals.slice().reverse().map(a=>"<tr>"+cols.map(c=>`<td>${esc(c[1](a))}</td>`).join("")+`<td><button class="btn sm" data-ced="${esc(a.id)}">Editar</button><button class="btn sm" data-cdel="${esc(a.id)}" aria-label="Excluir">✕</button></td></tr>`).join("")+"</tbody>"}
+function drawCorpo(){const m=$("#cMet").value;const get={peso:a=>num(a.peso),gordura:a=>a._d.gord,magra:a=>a._d.mm,cintura:a=>num(a.cintura),imc:a=>a._d.imc,rcq:a=>a._d.rcq,quadril:a=>num(a.quadril),braco:a=>num(a.braco),coxa:a=>num(a.coxa)}[m];
+ const pts=avals.map(a=>({l:br(a.data),y:get(a)})).filter(p=>p.y!=null&&isFinite(p.y));const dg=m==="rcq"?2:1;
+ chart("figCorpo",pts,v=>fx(v,dg),false,v=>fx(v,dg));$("#noteCorpo").textContent=pts.length<2?"Registre pelo menos duas avaliações para ver a linha de evolução.":""}
+$("#cMet").addEventListener("change",drawCorpo);
+function setMetodo(m){cMetodo=m;document.querySelectorAll("#cMetodo .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-checked",b.dataset.m===m)});
+ ["informado","dobras3","marinha"].forEach(k=>$("#m_"+k).hidden=k!==m);calcPrev()}
+$("#cMetodo").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setMetodo(b.dataset.m)});
+function formObj(){const o={data:$("#c_data").value,metodo:cMetodo,notas:$("#c_notas").value.trim()};CAMPOS.forEach(k=>o[k]=num($("#c_"+k).value));
+ o.gordura_pct=num($("#c_gord").value);o.dobras={peitoral:num($("#d_peitoral").value),abdominal:num($("#d_abdominal").value),coxa:num($("#d_coxa").value)};return o}
+function calcPrev(){const o=formObj();const d=deriv(o);const p=[];if(d.imc)p.push("IMC "+fx(d.imc));if(d.rcq)p.push("RCQ "+fx(d.rcq,2));if(d.rce)p.push("RCE "+fx(d.rce,2));
+ if(d.gord!=null)p.push(fx(d.gord)+"% de gordura · massa magra "+fx(d.mm)+" kg");else if(cMetodo==="dobras3")p.push("Preencha as 3 dobras e a idade");else if(cMetodo==="marinha")p.push("Preencha altura, pescoço e abdômen/cintura");
+ $("#cCalc").textContent=p.join(" · ")}
+$("#cForm").addEventListener("input",calcPrev);
+function fillForm(a){cEdit=a?a.id:null;$("#cFormT").textContent=a?"Editar avaliação de "+br(a.data):"Nova avaliação";$("#cNova").hidden=!a;$("#cSalvar").textContent=a?"Atualizar avaliação":"Salvar avaliação";
+ $("#c_data").value=a?a.data:iso(new Date());CAMPOS.forEach(k=>$("#c_"+k).value=a&&a[k]!=null?String(a[k]).replace(".",","):"");
+ $("#c_gord").value=a&&a.gordura_pct!=null?String(a.gordura_pct).replace(".",","):"";const d=(a&&a.dobras)||{};["peitoral","abdominal","coxa"].forEach(k=>$("#d_"+k).value=d[k]!=null?String(d[k]).replace(".",","):"");
+ $("#c_notas").value=a?a.notas||"":"";setMetodo(a?a.metodo:"informado");if(!a)prefill();$("#cMsg").textContent=""}
+$("#cNova").addEventListener("click",()=>fillForm(null));
+$("#cForm").addEventListener("submit",async e=>{e.preventDefault();const o=formObj();const msg=$("#cMsg");
+ if(!o.data){msg.textContent="Escolha a data.";return}if(!CAMPOS.some(k=>o[k]!=null)&&o.gordura_pct==null){msg.textContent="Preencha pelo menos uma medida.";return}
+ if(!col){msg.textContent="Entre na sua conta para salvar.";return}
+ const g=gordura(o);const row={data:o.data,metodo:o.metodo,notas:o.notas,dobras:o.metodo==="dobras3"?o.dobras:{},gordura_pct:g!=null&&isFinite(g)?Math.round(g*10)/10:null};CAMPOS.forEach(k=>row[k]=o[k]);
+ $("#cSalvar").disabled=true;msg.textContent="Salvando…";
+ const r=cEdit?await avCol().update(row).eq("id",cEdit):await avCol().insert(row);$("#cSalvar").disabled=false;
+ if(r.error){msg.textContent=navigator.onLine===false?"Sem internet. Tente quando voltar a conexão.":"Não salvou. Confira os números e tente de novo.";return}
+ await loadCorpo();fillForm(null);$("#cMsg").textContent="Salvo ✓";renderCorpo()});
+$("#cTab").addEventListener("click",async e=>{const ed=e.target.closest("[data-ced]"),dl=e.target.closest("[data-cdel]");
+ if(ed){fillForm(avals.find(a=>a.id===ed.dataset.ced));$("#cForm").scrollIntoView({behavior:"smooth"})}
+ if(dl){const a=avals.find(x=>x.id===dl.dataset.cdel);if(!a)return;pendingDel="aval:"+a.id;$("#mText").textContent="Excluir a avaliação de "+br(a.data)+"? Não dá para desfazer.";$("#modal").classList.add("on")}});
 
 /* ---------- init ---------- */
 $("#pMonth").value=iso(new Date()).slice(0,7);
 const dr=store.get("checkin-draft");cur=dr&&dr.date?dr:newSession(selDate);selDate=cur.date;
-renderForm();route();
+renderForm();fillForm(null);route();
 const fromRow=r=>({id:r.id,date:r.data,treino:r.treino,itens:r.itens||{},duracao:r.duracao,cansaco:r.cansaco,notas:r.notas||"",criadoEm:Date.parse(r.criado_em),atualizadoEm:Date.parse(r.atualizado_em)});
 async function load(){if(!col)return;const{data,error}=await col.select("*").order("data",{ascending:false}).limit(3000);
  if(error){banner(navigator.onLine===false?"Sem internet: mostrando o que já estava na tela.":"Não foi possível carregar seus treinos agora.");return}
@@ -230,7 +299,7 @@ async function start(session){
  const{data:ac,error}=await supabase.schema("checkin").from("acesso").select("user_id").maybeSingle();
  if(error||!ac){await supabase.auth.signOut();showAuth(error?"Não foi possível verificar o acesso. Tente de novo.":"Esta conta não tem acesso ao Check-in.");return}
  curUser=session.user.id;col=supabase.schema("checkin").from("sessoes");
- $("#auth").classList.remove("on");$("#who").textContent=session.user.email||"";load()}
+ $("#auth").classList.remove("on");load();loadCorpo()}
 supabase.auth.getSession().then(({data})=>start(data.session));
 supabase.auth.onAuthStateChange((ev,session)=>{
  if(ev==="PASSWORD_RECOVERY"){$("#auth").classList.add("on");$("#aForm").hidden=true;$("#nForm").hidden=false;return}
@@ -244,6 +313,6 @@ $("#nForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("#n
  const{data,error}=await supabase.auth.updateUser({password:p});if(error){$("#aMsg").textContent="Não foi possível trocar a senha.";return}
  $("#nForm").hidden=true;$("#aForm").hidden=false;curUser=null;start((await supabase.auth.getSession()).data.session)});
 $("#sair").addEventListener("click",()=>supabase.auth.signOut());
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadCorpo()}});
 window.addEventListener("online",load);
 }
